@@ -1,0 +1,280 @@
+============================================
+DIAGRAMA ENTIDADE-RELACIONAMENTO (ER)
+Sistema de Gerenciamento de Biblioteca
+============================================
+
+┌─────────────────────────────────────────────────────────────────────┐
+│                         MODELO CONCEITUAL                            │
+└─────────────────────────────────────────────────────────────────────┘
+
+╔═══════════════════╗
+║   CATEGORIAS      ║
+╠═══════════════════╣
+║ PK id_categoria   ║
+║    nome           ║
+║    descricao      ║
+║    data_criacao   ║
+╚═══════════════════╝
+         │
+         │ 1
+         │
+         │ tem
+         │
+         │ N
+         ▼
+╔═══════════════════╗         ╔═══════════════════╗
+║     LIVROS        ║ N       ║     AUTORES       ║
+╠═══════════════════╣ ────────╠═══════════════════╣
+║ PK id_livro       ║  escrito║ PK id_autor       ║
+║    titulo         ║    por  ║    nome           ║
+║    isbn           ║       1 ║    nacionalidade  ║
+║ FK id_autor       ║◄────────║    data_nascimento║
+║ FK id_categoria   ║         ║    biografia      ║
+║    ano_publicacao ║         ║    data_criacao   ║
+║    editora        ║         ╚═══════════════════╝
+║    numero_paginas ║
+║    quantidade_... ║
+║    localizacao    ║
+║    data_cadastro  ║
+╚═══════════════════╝
+         │
+         │ 1
+         │
+         │ gera
+         │
+         │ N
+         ▼
+╔═══════════════════╗
+║   EMPRESTIMOS     ║
+╠═══════════════════╣
+║ PK id_emprestimo  ║
+║ FK id_livro       ║
+║ FK id_usuario     ║
+║    data_emprest...║
+║    data_prevista..║
+║    data_devolucao ║
+║    status         ║
+║    observacoes    ║
+╚═══════════════════╝
+         ▲
+         │ N
+         │
+         │ realiza
+         │
+         │ 1
+         │
+╔═══════════════════╗
+║    USUARIOS       ║
+╠═══════════════════╣
+║ PK id_usuario     ║
+║    nome           ║
+║    email          ║
+║    telefone       ║
+║    endereco       ║
+║    data_cadastro  ║
+║    ativo          ║
+╚═══════════════════╝
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│                    RELACIONAMENTOS DETALHADOS                        │
+└─────────────────────────────────────────────────────────────────────┘
+
+1. AUTORES (1) ──< (N) LIVROS
+   - Um autor pode escrever vários livros
+   - Cada livro tem apenas um autor principal
+   - Chave estrangeira: livros.id_autor → autores.id_autor
+
+2. CATEGORIAS (1) ──< (N) LIVROS
+   - Uma categoria pode ter vários livros
+   - Cada livro pertence a uma categoria
+   - Chave estrangeira: livros.id_categoria → categorias.id_categoria
+
+3. LIVROS (1) ──< (N) EMPRESTIMOS
+   - Um livro pode ser emprestado várias vezes
+   - Cada empréstimo refere-se a um livro
+   - Chave estrangeira: emprestimos.id_livro → livros.id_livro
+
+4. USUARIOS (1) ──< (N) EMPRESTIMOS
+   - Um usuário pode fazer vários empréstimos
+   - Cada empréstimo é feito por um usuário
+   - Chave estrangeira: emprestimos.id_usuario → usuarios.id_usuario
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│                      CARDINALIDADES                                  │
+└─────────────────────────────────────────────────────────────────────┘
+
+Autor ──────────< Livro
+ (1)              (N)
+ "Um autor pode ter zero ou muitos livros"
+ "Um livro pertence a exatamente um autor"
+
+Categoria ──────< Livro
+   (1)            (N)
+ "Uma categoria pode ter zero ou muitos livros"
+ "Um livro pertence a exatamente uma categoria"
+
+Livro ──────────< Emprestimo
+ (1)               (N)
+ "Um livro pode ter zero ou muitos empréstimos"
+ "Um empréstimo refere-se a exatamente um livro"
+
+Usuario ────────< Emprestimo
+  (1)              (N)
+ "Um usuário pode ter zero ou muitos empréstimos"
+ "Um empréstimo é feito por exatamente um usuário"
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│                    CONSTRAINTS E REGRAS                              │
+└─────────────────────────────────────────────────────────────────────┘
+
+CATEGORIAS:
+  - nome deve ser único
+  - nome não pode ser nulo
+
+AUTORES:
+  - nome não pode ser nulo
+
+LIVROS:
+  - ISBN deve ser único (quando informado)
+  - ano_publicacao deve estar entre 1000 e ano atual
+  - quantidade_disponivel deve ser >= 0
+  - id_autor e id_categoria são obrigatórios
+
+USUARIOS:
+  - email deve ser único
+  - email não pode ser nulo
+  - ativo padrão é TRUE
+
+EMPRESTIMOS:
+  - status deve ser: 'ATIVO', 'DEVOLVIDO' ou 'ATRASADO'
+  - data_prevista_devolucao >= data_emprestimo
+  - id_livro e id_usuario são obrigatórios
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│                         ÍNDICES CRIADOS                              │
+└─────────────────────────────────────────────────────────────────────┘
+
+LIVROS:
+  - idx_livros_titulo (para busca por título)
+  - idx_livros_autor (para joins com autores)
+  - idx_livros_categoria (para joins com categorias)
+
+EMPRESTIMOS:
+  - idx_emprestimos_usuario (para buscar empréstimos por usuário)
+  - idx_emprestimos_livro (para buscar empréstimos por livro)
+  - idx_emprestimos_status (para filtrar por status)
+
+USUARIOS:
+  - idx_usuarios_email (para busca por email)
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│                      DIAGRAMA SIMPLIFICADO                           │
+└─────────────────────────────────────────────────────────────────────┘
+
+    CATEGORIAS
+        │
+        │ 1:N
+        ▼
+    LIVROS ◄──── 1:N ──── AUTORES
+        │
+        │ 1:N
+        ▼
+   EMPRESTIMOS
+        ▲
+        │ N:1
+        │
+    USUARIOS
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│                    NORMALIZAÇÃO DO MODELO                            │
+└─────────────────────────────────────────────────────────────────────┘
+
+O modelo está na Terceira Forma Normal (3FN):
+
+1ª Forma Normal (1FN):
+  ✓ Todos os atributos são atômicos
+  ✓ Não há grupos repetitivos
+  ✓ Cada coluna contém apenas um valor
+
+2ª Forma Normal (2FN):
+  ✓ Está na 1FN
+  ✓ Todos os atributos não-chave dependem totalmente da chave primária
+  ✓ Não há dependências parciais
+
+3ª Forma Normal (3FN):
+  ✓ Está na 2FN
+  ✓ Não há dependências transitivas
+  ✓ Atributos não-chave dependem apenas da chave primária
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│                    DICIONÁRIO DE DADOS                               │
+└─────────────────────────────────────────────────────────────────────┘
+
+CATEGORIAS
+  id_categoria    : Identificador único da categoria (SERIAL/INT)
+  nome            : Nome da categoria (VARCHAR 100)
+  descricao       : Descrição detalhada (TEXT)
+  data_criacao    : Data de criação do registro (TIMESTAMP)
+
+AUTORES
+  id_autor        : Identificador único do autor (SERIAL/INT)
+  nome            : Nome completo do autor (VARCHAR 200)
+  nacionalidade   : País de origem (VARCHAR 100)
+  data_nascimento : Data de nascimento (DATE)
+  biografia       : Biografia resumida (TEXT)
+  data_criacao    : Data de criação do registro (TIMESTAMP)
+
+LIVROS
+  id_livro            : Identificador único do livro (SERIAL/INT)
+  titulo              : Título do livro (VARCHAR 300)
+  isbn                : ISBN único (VARCHAR 13)
+  id_autor            : Referência ao autor (INT FK)
+  id_categoria        : Referência à categoria (INT FK)
+  ano_publicacao      : Ano de publicação (INT)
+  editora             : Nome da editora (VARCHAR 200)
+  numero_paginas      : Quantidade de páginas (INT)
+  quantidade_disponivel: Exemplares disponíveis (INT)
+  localizacao         : Local físico na biblioteca (VARCHAR 50)
+  data_cadastro       : Data de cadastro (TIMESTAMP)
+
+USUARIOS
+  id_usuario      : Identificador único do usuário (SERIAL/INT)
+  nome            : Nome completo (VARCHAR 200)
+  email           : Email único (VARCHAR 200)
+  telefone        : Telefone de contato (VARCHAR 20)
+  endereco        : Endereço completo (TEXT)
+  data_cadastro   : Data de cadastro (TIMESTAMP)
+  ativo           : Status ativo/inativo (BOOLEAN)
+
+EMPRESTIMOS
+  id_emprestimo           : Identificador único (SERIAL/INT)
+  id_livro                : Referência ao livro (INT FK)
+  id_usuario              : Referência ao usuário (INT FK)
+  data_emprestimo         : Data do empréstimo (DATE)
+  data_prevista_devolucao : Data prevista para devolução (DATE)
+  data_devolucao          : Data efetiva de devolução (DATE)
+  status                  : Status do empréstimo (VARCHAR 20)
+  observacoes             : Observações gerais (TEXT)
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│                    REGRAS DE NEGÓCIO                                 │
+└─────────────────────────────────────────────────────────────────────┘
+
+1. Um livro só pode ser emprestado se quantidade_disponivel > 0
+2. Um usuário só pode fazer empréstimos se ativo = TRUE
+3. A data prevista de devolução deve ser posterior à data do empréstimo
+4. Empréstimos com data_devolucao nula e data_prevista_devolucao
+   no passado devem ter status = 'ATRASADO'
+5. Quando um livro é devolvido, data_devolucao deve ser preenchida
+   e status alterado para 'DEVOLVIDO'
+6. O ISBN deve seguir o padrão internacional (quando informado)
+7. Cada categoria deve ter nome único
+8. Cada usuário deve ter email único
